@@ -1,0 +1,1743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research Quest — 11 Juegos para Investigadores</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap');
+
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --card: #1a1a26;
+  --border: #2a2a3e;
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+  --accent3: #f59e0b;
+  --accent4: #10b981;
+  --accent5: #ef4444;
+  --white: #e8e8f0;
+  --muted: #6b6b8a;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'Space Mono', monospace;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── MENU ── */
+#menu {
+  min-height: 100vh;
+  padding: 40px 20px;
+}
+
+.menu-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.menu-header h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 800;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.menu-header p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.progress-bar-wrap {
+  max-width: 600px;
+  margin: 20px auto;
+}
+
+.progress-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.progress-label {
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.game-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.game-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 10%; bottom: 10%;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--card-color, var(--accent));
+}
+
+.game-card:hover {
+  border-color: var(--card-color, var(--accent));
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+}
+
+.game-card.completed { opacity: 0.8; }
+
+.card-num {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.card-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 1rem;
+  margin-bottom: 2px;
+}
+
+.card-subtitle {
+  font-size: 0.75rem;
+  color: var(--card-color, var(--accent));
+  margin-bottom: 10px;
+}
+
+.card-status {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.card-status.done { color: var(--accent4); }
+
+/* ── GAME SCREEN ── */
+#game-screen {
+  display: none;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+.game-header {
+  background: var(--surface);
+  padding: 14px 24px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.back-btn {
+  background: var(--border);
+  border: none;
+  color: var(--white);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.8rem;
+  transition: background 0.2s;
+}
+
+.back-btn:hover { background: var(--accent); }
+
+.game-title-bar {
+  flex: 1;
+}
+
+.game-title-bar h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.game-title-bar p {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.game-body {
+  flex: 1;
+  padding: 24px;
+  max-width: 900px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ── CONTEXT BOX ── */
+.ctx-box {
+  background: rgba(80,40,160,0.15);
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  color: #b4a0e0;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* ── STATS ── */
+.stats-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 16px;
+  flex: 1;
+  text-align: center;
+}
+
+.stat-val {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.stat-lbl {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+/* ── FEEDBACK ── */
+.feedback {
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 0.82rem;
+  margin-top: 16px;
+  text-align: center;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ── CANVAS ── */
+canvas {
+  display: block;
+  margin: 0 auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+/* ── BUTTONS ── */
+.btn {
+  background: var(--accent);
+  border: none;
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  transition: all 0.2s;
+  letter-spacing: 1px;
+}
+
+.btn:hover { opacity: 0.85; transform: translateY(-1px); }
+.btn.success { background: var(--accent4); }
+.btn.danger  { background: var(--accent5); }
+
+/* ── MEMORY ── */
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0 auto;
+  max-width: 700px;
+}
+
+.mem-card {
+  aspect-ratio: 2/1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  text-align: center;
+  padding: 8px;
+  transition: all 0.2s;
+  line-height: 1.3;
+  min-height: 70px;
+  position: relative;
+  overflow: hidden;
+}
+
+.mem-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+}
+
+.mem-card.flipped, .mem-card.matched {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+
+.mem-card.matched {
+  background: rgba(16,185,129,0.1);
+  border-color: var(--accent4);
+  color: var(--accent4);
+}
+
+.mem-card.flipped::before { background: var(--accent); }
+.mem-card.matched::before { background: var(--accent4); }
+
+.mem-card .front { display: none; }
+.mem-card .back  { color: var(--muted); font-size: 1.4rem; }
+.mem-card.flipped .front, .mem-card.matched .front { display: block; }
+.mem-card.flipped .back, .mem-card.matched .back   { display: none; }
+
+/* ── SLIDE PUZZLE ── */
+.slide-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.slide-tile {
+  aspect-ratio: 2/1;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.7rem;
+  text-align: center;
+  padding: 6px;
+  transition: all 0.15s;
+  line-height: 1.2;
+  min-height: 65px;
+}
+
+.slide-tile:hover { border-color: var(--accent2); }
+.slide-tile.empty { background: var(--surface); cursor: default; border-style: dashed; }
+.slide-tile.in-place { background: rgba(6,182,212,0.1); border-color: var(--accent2); color: var(--accent2); }
+
+/* ── SIMULATE ── */
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.sim-btn {
+  padding: 40px 20px;
+  border-radius: 12px;
+  border: 2px solid;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  text-align: center;
+  transition: all 0.2s;
+  line-height: 1.4;
+}
+
+.sim-btn.active {
+  filter: brightness(1.5);
+  box-shadow: 0 0 20px currentColor;
+}
+
+/* ── SNAKE ── */
+#snake-canvas { cursor: none; }
+
+/* ── TETRIS ── */
+.tetris-wrap {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.tetris-side {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  width: 140px;
+}
+
+.tetris-side h3 {
+  font-size: 0.7rem;
+  color: var(--muted);
+  margin-bottom: 8px;
+  letter-spacing: 2px;
+}
+
+/* ── QUIZ ── */
+.quiz-question {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-opt {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  text-align: left;
+  color: var(--white);
+  transition: all 0.15s;
+}
+
+.quiz-opt:hover { border-color: var(--accent); background: rgba(124,58,237,0.1); }
+.quiz-opt.correct { background: rgba(16,185,129,0.15); border-color: var(--accent4); color: var(--accent4); }
+.quiz-opt.wrong   { background: rgba(239,68,68,0.15);  border-color: var(--accent5); color: var(--accent5); }
+
+/* ── QUALITATIVE ── */
+.qual-pool {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: all 0.2s;
+}
+
+.qual-pool.selected { border-color: var(--accent); background: rgba(124,58,237,0.1); }
+
+.qual-cats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.qual-cat {
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 12px;
+  cursor: pointer;
+  min-height: 120px;
+  transition: all 0.2s;
+}
+
+.qual-cat:hover { border-color: var(--accent3); }
+.qual-cat h4 { font-size: 0.7rem; margin-bottom: 8px; letter-spacing: 1px; }
+.qual-cat .quote-item { font-size: 0.65rem; color: var(--muted); margin-bottom: 4px; }
+.qual-cat .quote-item.correct { color: var(--accent4); }
+.qual-cat .quote-item.wrong   { color: var(--accent5); }
+
+/* ── FLIPPY ── */
+.flippy-grid {
+  display: grid;
+  gap: 4px;
+  margin: 0 auto;
+  width: fit-content;
+}
+
+.flippy-cell {
+  width: 68px;
+  height: 68px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--surface);
+}
+
+.flippy-cell.p1 { background: rgba(16,185,129,0.2); border-color: var(--accent4); }
+.flippy-cell.p2 { background: rgba(239,68,68,0.2);  border-color: var(--accent5); }
+.flippy-cell.valid { background: rgba(16,185,129,0.05); cursor: pointer; }
+.flippy-cell.valid:hover { background: rgba(16,185,129,0.15); }
+
+.disc { width: 46px; height: 46px; border-radius: 50%; }
+.disc.p1 { background: var(--accent4); }
+.disc.p2 { background: var(--accent5); }
+.valid-dot { width: 12px; height: 12px; background: rgba(16,185,129,0.5); border-radius: 50%; }
+
+/* ── INKSPILL ── */
+.ink-grid {
+  display: grid;
+  gap: 2px;
+  margin: 0 auto;
+  width: fit-content;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.ink-cell { width: 44px; height: 44px; transition: background 0.3s; }
+
+.ink-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.ink-btn {
+  width: 80px;
+  height: 34px;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem;
+  color: white;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+
+.ink-btn:hover { border-color: white; transform: scale(1.05); }
+
+/* ── CONNECT4 ── */
+.c4-wrap { overflow-x: auto; }
+
+.c4-grid {
+  display: grid;
+  gap: 6px;
+  margin: 0 auto;
+  width: fit-content;
+}
+
+.c4-col { display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.c4-col:hover .c4-cell:first-child { background: rgba(16,185,129,0.1); }
+
+.c4-cell {
+  width: 80px;
+  height: 70px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.c4-cell.p1 { background: var(--accent4); border-color: var(--accent4); }
+.c4-cell.p2 { background: var(--accent5); border-color: var(--accent5); }
+
+/* ── GEMGEM ── */
+.gem-grid {
+  display: grid;
+  gap: 4px;
+  margin: 0 auto;
+  width: fit-content;
+}
+
+.gem-cell {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: all 0.15s;
+  gap: 2px;
+}
+
+.gem-cell .gem-name { font-size: 0.5rem; color: inherit; opacity: 0.8; }
+.gem-cell.selected { border-color: white; transform: scale(1.1); }
+.gem-cell.adjacent { border-color: var(--accent3); }
+
+/* ── OVERLAYS ── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  flex-direction: column;
+  gap: 20px;
+  text-align: center;
+  padding: 20px;
+}
+
+.overlay h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.overlay p { color: var(--muted); font-size: 0.9rem; }
+
+/* ── AUDIO ── */
+.audio-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--white);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  transition: all 0.2s;
+}
+
+.audio-toggle:hover { border-color: var(--accent); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 600px) {
+  .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .qual-cats { grid-template-columns: repeat(2, 1fr); }
+  .c4-cell { width: 44px; height: 40px; }
+  .flippy-cell { width: 50px; height: 50px; }
+  .gem-cell { width: 46px; height: 46px; font-size: 0.85rem; }
+  .ink-cell { width: 32px; height: 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- AUDIO TOGGLE -->
+<button class="audio-toggle" id="audioBtn" title="Sonido">🔊</button>
+
+<!-- MENU -->
+<div id="menu">
+  <div class="menu-header">
+    <h1>RESEARCH QUEST</h1>
+    <p>11 Juegos para Investigadores Científicos</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0 / 11 FASES COMPLETADAS</div>
+    </div>
+  </div>
+  <div class="games-grid" id="gamesGrid"></div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="goMenu()">← MENÚ</button>
+    <div class="game-title-bar">
+      <h2 id="gTitle">Juego</h2>
+      <p id="gSubtitle">Fase</p>
+    </div>
+  </div>
+  <div class="game-body" id="gameBody"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// AUDIO ENGINE
+// ═══════════════════════════════════════════════
+const Audio = (() => {
+  let ctx = null, enabled = true, bgNode = null, bgGain = null;
+
+  function init() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  }
+
+  function tone(freq, dur, vol=0.3, type='sine') {
+    if (!enabled || !ctx) return;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime);
+    g.gain.setValueAtTime(vol, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.start(); o.stop(ctx.currentTime + dur);
+  }
+
+  function play(name) {
+    if (!enabled) return;
+    init();
+    const t = ctx.currentTime;
+    switch(name) {
+      case 'click':
+        tone(800, 0.05, 0.2); break;
+      case 'acierto':
+        tone(523, 0.12, 0.3);
+        setTimeout(()=>tone(659, 0.18, 0.3), 120); break;
+      case 'error':
+        tone(300, 0.1, 0.3);
+        setTimeout(()=>tone(200, 0.15, 0.3), 100); break;
+      case 'completado':
+        [523,659,784,1047].forEach((f,i) => setTimeout(()=>tone(f,0.2,0.35),i*130)); break;
+      case 'nivel_up':
+        [400,500,600,800].forEach((f,i) => setTimeout(()=>tone(f,0.1,0.3),i*80)); break;
+    }
+  }
+
+  function startBg() {
+    if (!enabled || !ctx) return;
+    stopBg();
+    const melody = [261,293,329,349,392,349,329,293,261,220,246,261,0,329,293,261,220,196,220,246,261,0];
+    let step = 0;
+    function playNote() {
+      if (!bgGain) return;
+      const freq = melody[step % melody.length];
+      if (freq > 0) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.connect(g); g.connect(bgGain);
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(0.12, ctx.currentTime + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        o.start(); o.stop(ctx.currentTime + 0.3);
+      }
+      step++;
+      bgNode = setTimeout(playNote, 320);
+    }
+    bgGain = ctx.createGain();
+    bgGain.gain.value = 0.5;
+    bgGain.connect(ctx.destination);
+    playNote();
+  }
+
+  function stopBg() {
+    if (bgNode) { clearTimeout(bgNode); bgNode = null; }
+    if (bgGain) { try { bgGain.disconnect(); } catch(e){} bgGain = null; }
+  }
+
+  function toggle() {
+    enabled = !enabled;
+    if (!enabled) stopBg();
+    return enabled;
+  }
+
+  return { play, startBg, stopBg, toggle, init, get enabled() { return enabled; } };
+})();
+
+document.getElementById('audioBtn').onclick = () => {
+  const on = Audio.toggle();
+  document.getElementById('audioBtn').textContent = on ? '🔊' : '🔇';
+};
+
+// ═══════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════
+const GAMES = [
+  { id:0,  title:"Memory Puzzle",   subtitle:"Búsqueda Bibliográfica",  color:"#7c3aed" },
+  { id:1,  title:"Slide Puzzle",    subtitle:"Revisión de Literatura",  color:"#06b6d4" },
+  { id:2,  title:"Simulate",        subtitle:"Identificación de Gaps",  color:"#f59e0b" },
+  { id:3,  title:"Wormy (Snake)",   subtitle:"Marco Teórico",           color:"#10b981" },
+  { id:4,  title:"Tetromino",       subtitle:"Diseño Metodológico",     color:"#8b5cf6" },
+  { id:5,  title:"Análisis Cuanti", subtitle:"Pruebas Estadísticas",    color:"#ef4444" },
+  { id:6,  title:"Star Pusher",     subtitle:"Análisis Cualitativo",    color:"#f97316" },
+  { id:7,  title:"Flippy",          subtitle:"Discusión de Resultados", color:"#14b8a6" },
+  { id:8,  title:"Ink Spill",       subtitle:"Conclusiones",            color:"#6366f1" },
+  { id:9,  title:"Connect Four",    subtitle:"Redacción Científica",    color:"#ec4899" },
+  { id:10, title:"Gemgem",          subtitle:"Visualización de Datos",  color:"#a855f7" },
+];
+
+const completed = new Set(JSON.parse(localStorage.getItem('rq_completed')||'[]'));
+
+function saveCompleted() {
+  localStorage.setItem('rq_completed', JSON.stringify([...completed]));
+}
+
+// ═══════════════════════════════════════════════
+// MENU
+// ═══════════════════════════════════════════════
+function buildMenu() {
+  const grid = document.getElementById('gamesGrid');
+  grid.innerHTML = '';
+  GAMES.forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'game-card' + (completed.has(g.id) ? ' completed' : '');
+    card.style.setProperty('--card-color', g.color);
+    card.innerHTML = `
+      <div class="card-num">${String(g.id+1).padStart(2,'0')}</div>
+      <div class="card-title">${g.title}</div>
+      <div class="card-subtitle">${g.subtitle}</div>
+      <div class="card-status ${completed.has(g.id)?'done':''}">
+        ${completed.has(g.id) ? '✓ COMPLETADO' : '▶ JUGAR'}
+      </div>`;
+    card.onclick = () => startGame(g.id);
+    grid.appendChild(card);
+  });
+  const pct = (completed.size / 11) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `${completed.size} / 11 FASES COMPLETADAS`;
+}
+
+function goMenu() {
+  Audio.stopBg();
+  document.getElementById('menu').style.display = '';
+  document.getElementById('game-screen').style.display = 'none';
+  buildMenu();
+}
+
+function startGame(id) {
+  Audio.init();
+  document.getElementById('menu').style.display = 'none';
+  const gs = document.getElementById('game-screen');
+  gs.style.display = 'flex';
+  const g = GAMES[id];
+  document.getElementById('gTitle').textContent = g.title;
+  document.getElementById('gSubtitle').textContent = `Fase ${id+1} — ${g.subtitle}`;
+  document.getElementById('gameBody').innerHTML = '';
+  Audio.startBg();
+  RUNNERS[id]();
+}
+
+function winGame(id) {
+  Audio.stopBg();
+  Audio.play('completado');
+  completed.add(id);
+  saveCompleted();
+  setTimeout(() => {
+    showOverlay(`🏆 ¡Fase ${id+1} Completada!`, `Has dominado: ${GAMES[id].subtitle}`, () => goMenu());
+  }, 500);
+}
+
+function showOverlay(title, msg, cb) {
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.innerHTML = `
+    <div style="color:#10b981;font-size:3rem">🏆</div>
+    <h2 style="color:#10b981">${title}</h2>
+    <p>${msg}</p>
+    <button class="btn success" onclick="this.closest('.overlay').remove();${cb?'':''}">
+      ${cb ? 'Volver al Menú' : 'OK'}
+    </button>`;
+  ov.querySelector('button').onclick = () => { ov.remove(); if(cb) cb(); };
+  document.body.appendChild(ov);
+}
+
+function fb(el, msg, ok=true) {
+  el.textContent = msg;
+  el.style.background = ok ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.15)';
+  el.style.color = ok ? '#10b981' : '#ef4444';
+  el.style.border = `1px solid ${ok?'#10b981':'#ef4444'}`;
+}
+
+// ═══════════════════════════════════════════════
+// GAME 1: MEMORY PUZZLE
+// ═══════════════════════════════════════════════
+function gameMemory() {
+  const pairs = [
+    ["Ciencias Médicas","PubMed"],["Educación","ERIC"],
+    ["Ingeniería","IEEE Xplore"],["Ciencias Sociales","Scopus"],
+    ["Psicología","PsycINFO"],["Economía","EconLit"],
+    ["Multidisciplinario","Web of Science"],["Iberoamérica","Redalyc"],
+  ];
+  let cards = [];
+  pairs.forEach(([a,b]) => {
+    cards.push({txt:a,pair:a,flipped:false,matched:false});
+    cards.push({txt:b,pair:a,flipped:false,matched:false});
+  });
+  cards.sort(()=>Math.random()-0.5);
+
+  let flipped=[], matched=0, moves=0, canFlip=true;
+  const body = document.getElementById('gameBody');
+
+  body.innerHTML = `
+    <div class="ctx-box">La búsqueda bibliográfica requiere saber QUÉ base de datos usar. Empareja cada disciplina con su base de datos correcta.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="m-moves">0</div><div class="stat-lbl">MOVIMIENTOS</div></div>
+      <div class="stat-item"><div class="stat-val" id="m-pairs" style="color:#10b981">0</div><div class="stat-lbl">PARES</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:#06b6d4">8</div><div class="stat-lbl">TOTAL</div></div>
+    </div>
+    <div class="memory-grid" id="memGrid"></div>
+    <div class="feedback" id="memFb"></div>`;
+
+  const grid = document.getElementById('memGrid');
+  const fbEl = document.getElementById('memFb');
+
+  cards.forEach((c,i) => {
+    const el = document.createElement('div');
+    el.className = 'mem-card';
+    el.innerHTML = `<span class="back">?</span><span class="front">${c.txt}</span>`;
+    el.onclick = () => {
+      if (!canFlip || c.flipped || c.matched) return;
+      Audio.play('click');
+      c.flipped = true; el.classList.add('flipped');
+      flipped.push({c,el,i});
+      if (flipped.length === 2) {
+        moves++; document.getElementById('m-moves').textContent = moves;
+        canFlip = false;
+        const [a,b] = flipped;
+        if (a.c.pair === b.c.pair) {
+          a.c.matched = b.c.matched = true;
+          a.el.classList.add('matched'); b.el.classList.add('matched');
+          matched++; document.getElementById('m-pairs').textContent = matched;
+          Audio.play('acierto');
+          fb(fbEl, `✓ Par correcto: ${a.c.txt} ↔ ${b.c.txt}`);
+          flipped = []; canFlip = true;
+          if (matched === 8) { setTimeout(()=>winGame(0), 500); }
+        } else {
+          Audio.play('error');
+          fb(fbEl, '✗ No coinciden. Memoriza las posiciones.', false);
+          setTimeout(() => {
+            a.c.flipped = b.c.flipped = false;
+            a.el.classList.remove('flipped'); b.el.classList.remove('flipped');
+            flipped = []; canFlip = true;
+          }, 900);
+        }
+      }
+    };
+    grid.appendChild(el);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// GAME 2: SLIDE PUZZLE
+// ═══════════════════════════════════════════════
+function gameSlide() {
+  const labels = [
+    "PLANTEAMIENTO\ndel problema","PREGUNTA\nde investigación","OBJETIVOS\ngenerales","OBJETIVOS\nespecíficos",
+    "HIPÓTESIS\no supuestos","JUSTIFICACIÓN\nteórica","JUSTIFICACIÓN\npráctica","DELIMITACIÓN\ny alcance",
+    "ANTECEDENTES\nhistóricos","MARCO\nteórico","METODOLOGÍA\npropuesta","RESULTADOS\nesperados",
+    "REFERENCIAS\nbibliográficas","LIMITACIONES\nestudio","CONCLUSIONES\nparciales",
+  ];
+  const GOAL = [...Array(16).keys()];
+
+  function isSolvable(t) {
+    let inv=0, arr=t.filter(x=>x!==15);
+    for(let i=0;i<arr.length;i++) for(let j=i+1;j<arr.length;j++) if(arr[i]>arr[j]) inv++;
+    return (inv + Math.floor(t.indexOf(15)/4)) % 2 === 1;
+  }
+
+  let tiles = [...GOAL]; tiles.sort(()=>Math.random()-0.5);
+  while(!isSolvable(tiles)) tiles.sort(()=>Math.random()-0.5);
+
+  let moves = 0;
+  const body = document.getElementById('gameBody');
+  body.innerHTML = `
+    <div class="ctx-box">Una revisión de literatura necesita orden lógico. Desliza las secciones de tu tesis hasta que estén en el orden correcto.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="sl-moves">0</div><div class="stat-lbl">MOVIMIENTOS</div></div>
+      <div class="stat-item"><div class="stat-val" id="sl-place" style="color:#10b981">0/15</div><div class="stat-lbl">EN ORDEN</div></div>
+    </div>
+    <div class="slide-grid" id="slideGrid"></div>
+    <div class="feedback" id="slideFb"></div>`;
+
+  function render() {
+    const grid = document.getElementById('slideGrid');
+    grid.innerHTML = '';
+    tiles.forEach((t,i) => {
+      const el = document.createElement('div');
+      el.className = 'slide-tile' + (t===15?' empty':(tiles[i]===i?' in-place':''));
+      el.innerHTML = t===15?'▢':(labels[t]||'').replace('\n','<br>');
+      el.onclick = () => {
+        if(t===15) return;
+        const empty = tiles.indexOf(15);
+        const r=Math.floor(i/4), c=i%4, er=Math.floor(empty/4), ec=empty%4;
+        if(Math.abs(r-er)+Math.abs(c-ec)===1) {
+          Audio.play('click');
+          tiles[i]=15; tiles[empty]=t; moves++;
+          document.getElementById('sl-moves').textContent = moves;
+          const inPlace = tiles.filter((v,j)=>v===j&&v!==15).length;
+          document.getElementById('sl-place').textContent = inPlace+'/15';
+          fb(document.getElementById('slideFb'), `✓ ${inPlace}/15 secciones en orden`);
+          if(JSON.stringify(tiles)===JSON.stringify(GOAL)) { setTimeout(()=>winGame(1),300); }
+          render();
+        }
+      };
+      grid.appendChild(el);
+    });
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 3: SIMULATE
+// ═══════════════════════════════════════════════
+function gameSimulate() {
+  const gaps = [
+    {txt:"Falta contexto\nlocal",    color:"#7c3aed"},
+    {txt:"Sin perspectiva\nde género",color:"#ef4444"},
+    {txt:"Sin datos\nrecientes",     color:"#f59e0b"},
+    {txt:"Ignorado\npor teoría",     color:"#06b6d4"},
+  ];
+  let seq=[], playerSeq=[], phase='START', level=1, score=0, showing=0, canClick=false, active=-1;
+  const body = document.getElementById('gameBody');
+
+  body.innerHTML = `
+    <div class="ctx-box">Identifica gaps teóricos. Observa la secuencia y reprodúcela. Cada gap mal identificado rompe tu justificación.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="sim-level">1</div><div class="stat-lbl">NIVEL</div></div>
+      <div class="stat-item"><div class="stat-val" id="sim-score" style="color:#10b981">0</div><div class="stat-lbl">DETECTADOS</div></div>
+    </div>
+    <div id="sim-msg" style="text-align:center;color:var(--muted);font-size:0.85rem;margin-bottom:16px">Presiona INICIAR</div>
+    <div class="sim-grid" id="simGrid"></div>
+    <div style="text-align:center;margin-top:20px" id="sim-start-wrap">
+      <button class="btn" id="sim-start-btn">▶ INICIAR</button>
+    </div>
+    <div class="feedback" id="simFb"></div>`;
+
+  const grid = document.getElementById('simGrid');
+  gaps.forEach((g,i) => {
+    const el = document.createElement('button');
+    el.className = 'sim-btn';
+    el.id = 'sim-btn-'+i;
+    el.style.cssText = `background:${g.color}22;border-color:${g.color};color:${g.color}`;
+    el.innerHTML = g.txt.replace('\n','<br>');
+    el.onclick = () => {
+      if(!canClick) return;
+      Audio.play('click');
+      flash(i);
+      playerSeq.push(i);
+      const pos = playerSeq.length-1;
+      if(playerSeq[pos]!==seq[pos]) {
+        phase='DEAD'; canClick=false;
+        Audio.play('error');
+        fb(document.getElementById('simFb'), `✗ Gap incorrecto. Puntuación: ${score}`, false);
+        document.getElementById('sim-start-wrap').innerHTML = '<button class="btn" onclick="gameSimulate()">↺ Reiniciar</button>';
+      } else if(playerSeq.length===seq.length) {
+        score=level;
+        document.getElementById('sim-score').textContent = score;
+        Audio.play('nivel_up');
+        fb(document.getElementById('simFb'), `✓ Nivel ${level} — ${seq.length} gaps detectados`);
+        level++;
+        document.getElementById('sim-level').textContent = level;
+        if(level>6) { setTimeout(()=>winGame(2),500); return; }
+        canClick=false;
+        setTimeout(newLevel, 800);
+      }
+    };
+    grid.appendChild(el);
+  });
+
+  document.getElementById('sim-start-btn').onclick = () => {
+    document.getElementById('sim-start-wrap').innerHTML = '';
+    seq=[]; score=0; level=1;
+    document.getElementById('sim-level').textContent = 1;
+    document.getElementById('sim-score').textContent = 0;
+    newLevel();
+  };
+
+  function flash(i, dur=400) {
+    const el = document.getElementById('sim-btn-'+i);
+    if(el) { el.classList.add('active'); setTimeout(()=>el.classList.remove('active'),dur); }
+  }
+
+  function newLevel() {
+    seq.push(Math.floor(Math.random()*4));
+    playerSeq=[];
+    document.getElementById('sim-msg').textContent = 'Memoriza la secuencia...';
+    canClick=false;
+    let i=0;
+    function showNext() {
+      if(i>=seq.length) {
+        document.getElementById('sim-msg').textContent = 'Repite la secuencia de gaps';
+        canClick=true; return;
+      }
+      setTimeout(()=>{ flash(seq[i],500); i++; setTimeout(showNext,700); }, 300);
+    }
+    setTimeout(showNext, 500);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// GAME 4: SNAKE
+// ═══════════════════════════════════════════════
+function gameSnake() {
+  const concepts = ["Paradigma","Epistemología","Ontología","Método","Variable",
+    "Constructo","Validez","Fiabilidad","Muestra","Hipótesis","Teoría","Modelo"];
+  const COLS=20, ROWS=16, CS=24;
+  const body = document.getElementById('gameBody');
+  body.innerHTML = `
+    <div class="ctx-box">El marco teórico crece concepto a concepto. Come los conceptos (🍎). Meta: 12 conceptos.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="sn-score" style="color:#10b981">0</div><div class="stat-lbl">CONCEPTOS</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:#06b6d4">12</div><div class="stat-lbl">META</div></div>
+    </div>
+    <div style="text-align:center;margin-bottom:8px">
+      <canvas id="snake-canvas" width="${COLS*CS}" height="${ROWS*CS}" style="border-radius:8px;border:1px solid var(--border)"></canvas>
+    </div>
+    <p style="text-align:center;font-size:0.75rem;color:var(--muted)">← ↑ ↓ → o WASD para mover • R para reiniciar</p>
+    <div class="feedback" id="snFb"></div>`;
+
+  const canvas = document.getElementById('snake-canvas');
+  const ctx = canvas.getContext('2d');
+  let snake=[[10,8],[9,8],[8,8]], dir=[1,0], food, score=0, alive=true, cIdx=0;
+  let moveTimer=0, DELAY=140, last=0;
+
+  function rndFood() {
+    let p;
+    do { p=[Math.floor(Math.random()*COLS),Math.floor(Math.random()*ROWS)]; }
+    while(snake.some(s=>s[0]===p[0]&&s[1]===p[1]));
+    return p;
+  }
+  food = rndFood();
+
+  function draw() {
+    ctx.fillStyle='#12121a'; ctx.fillRect(0,0,COLS*CS,ROWS*CS);
+    ctx.fillStyle='#ef4444';
+    ctx.beginPath(); ctx.arc(food[0]*CS+CS/2,food[1]*CS+CS/2,CS/2-3,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font=`${CS-6}px serif`;
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText('🍎',food[0]*CS+CS/2,food[1]*CS+CS/2);
+    snake.forEach(([x,y],i) => {
+      const alpha = Math.max(0.3,1-i*0.05);
+      ctx.fillStyle = i===0?'#7c3aed':`rgba(124,58,237,${alpha})`;
+      ctx.beginPath();
+      ctx.roundRect(x*CS+2,y*CS+2,CS-4,CS-4,4);
+      ctx.fill();
+      if(i===0) { ctx.font=`${CS-6}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('🧠',x*CS+CS/2,y*CS+CS/2); }
+    });
+    if(!alive) {
+      ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(0,0,COLS*CS,ROWS*CS);
+      ctx.fillStyle='#ef4444'; ctx.font='bold 18px Space Mono,monospace';
+      ctx.textAlign='center'; ctx.fillText('Marco teórico colapsó 💀',COLS*CS/2,ROWS*CS/2-16);
+      ctx.fillStyle='#6b6b8a'; ctx.font='13px Space Mono,monospace';
+      ctx.fillText(`Conceptos: ${score}/12`,COLS*CS/2,ROWS*CS/2+10);
+      ctx.fillText('R = Reiniciar',COLS*CS/2,ROWS*CS/2+30);
+    }
+  }
+
+  function loop(ts) {
+    if(!alive) { draw(); return; }
+    moveTimer += ts-last; last=ts;
+    if(moveTimer>=DELAY) {
+      moveTimer=0;
+      const head=[(snake[0][0]+dir[0]+COLS)%COLS,(snake[0][1]+dir[1]+ROWS)%ROWS];
+      if(snake.slice(1).some(s=>s[0]===head[0]&&s[1]===head[1])) {
+        alive=false; Audio.play('error');
+        fb(document.getElementById('snFb'),'✗ Contradicción conceptual. El marco se contradijo.',false);
+      } else {
+        snake.unshift(head);
+        if(head[0]===food[0]&&head[1]===food[1]) {
+          score++; document.getElementById('sn-score').textContent=score;
+          Audio.play('acierto');
+          fb(document.getElementById('snFb'),`✓ Concepto '${concepts[cIdx%concepts.length]}' integrado`);
+          cIdx++; food=rndFood();
+          if(score>=12) { alive=false; setTimeout(()=>winGame(3),300); }
+        } else snake.pop();
+      }
+    }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  const keys = {};
+  document.onkeydown = e => {
+    const [dx,dy]=dir;
+    if((e.key==='ArrowUp'||e.key==='w')&&dy!==1) dir=[0,-1];
+    if((e.key==='ArrowDown'||e.key==='s')&&dy!==-1) dir=[0,1];
+    if((e.key==='ArrowLeft'||e.key==='a')&&dx!==1) dir=[-1,0];
+    if((e.key==='ArrowRight'||e.key==='d')&&dx!==-1) dir=[1,0];
+    if(e.key==='r'||e.key==='R') { document.onkeydown=null; gameSnake(); }
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+  };
+
+  requestAnimationFrame(ts=>{ last=ts; requestAnimationFrame(loop); });
+}
+
+// ═══════════════════════════════════════════════
+// GAME 5: TETRIS
+// ═══════════════════════════════════════════════
+function gameTetris() {
+  const PIECES = [
+    {shape:[[1,1,1,1]],         name:"Paradigma Cuantitativo", color:"#7c3aed"},
+    {shape:[[1,1],[1,1]],       name:"Paradigma Cualitativo",  color:"#06b6d4"},
+    {shape:[[0,1,0],[1,1,1]],   name:"Enfoque Mixto",          color:"#f59e0b"},
+    {shape:[[1,0],[1,0],[1,1]], name:"Diseño Experimental",    color:"#10b981"},
+    {shape:[[0,1],[0,1],[1,1]], name:"Diseño No-Exp.",         color:"#ef4444"},
+    {shape:[[1,1,0],[0,1,1]],   name:"Técnica Cualitativa",    color:"#8b5cf6"},
+    {shape:[[0,1,1],[1,1,0]],   name:"Técnica Cuantitativa",   color:"#f97316"},
+  ];
+  const TCOLS=10, TROWS=18, CS=26;
+  const body = document.getElementById('gameBody');
+  body.innerHTML = `
+    <div class="ctx-box">El diseño metodológico debe encajar sin huecos. Completa 6 filas para demostrar coherencia metodológica.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="tet-lines" style="color:#10b981">0</div><div class="stat-lbl">FILAS</div></div>
+      <div class="stat-item"><div class="stat-val" style="color:#7c3aed">6</div><div class="stat-lbl">META</div></div>
+    </div>
+    <div class="tetris-wrap">
+      <canvas id="tet-canvas" width="${TCOLS*CS}" height="${TROWS*CS}"></canvas>
+      <div class="tetris-side">
+        <h3>SIGUIENTE</h3>
+        <canvas id="tet-next" width="100" height="80"></canvas>
+        <p id="tet-name" style="font-size:0.65rem;color:var(--muted);margin-top:8px;line-height:1.3"></p>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.75rem;color:var(--muted);margin-top:8px">← → Mover • ↑ Rotar • ↓ Bajar • Espacio Drop</p>
+    <div class="feedback" id="tetFb"></div>`;
+
+  const canvas=document.getElementById('tet-canvas'), ctx=canvas.getContext('2d');
+  const nextCanvas=document.getElementById('tet-next'), nCtx=nextCanvas.getContext('2d');
+  let board=Array.from({length:TROWS},()=>Array(TCOLS).fill(null));
+  let linesCleared=0, alive=true, fallTimer=0, FALL_DELAY=550, last=0;
+
+  function rndPiece() {
+    const p=PIECES[Math.floor(Math.random()*PIECES.length)];
+    return {shape:p.shape.map(r=>[...r]),color:p.color,name:p.name,x:Math.floor(TCOLS/2)-1,y:0};
+  }
+
+  let piece=rndPiece(), next=rndPiece();
+
+  function valid(p,ox=0,oy=0,sh=null) {
+    const s=sh||p.shape;
+    return s.every((row,r)=>row.every((v,c)=>!v||(p.x+c+ox>=0&&p.x+c+ox<TCOLS&&p.y+r+oy<TROWS&&(p.y+r+oy<0||!board[p.y+r+oy][p.x+c+ox]))));
+  }
+
+  function lock() {
+    piece.shape.forEach((row,r)=>row.forEach((v,c)=>{ if(v&&piece.y+r>=0) board[piece.y+r][piece.x+c]=piece.color; }));
+    let cleared=0;
+    for(let r=TROWS-1;r>=0;r--) { if(board[r].every(v=>v)) { board.splice(r,1); board.unshift(Array(TCOLS).fill(null)); cleared++; r++; } }
+    if(cleared) {
+      linesCleared+=cleared;
+      document.getElementById('tet-lines').textContent=linesCleared;
+      Audio.play('acierto');
+      fb(document.getElementById('tetFb'),`✓ ${cleared} fila(s) completas`);
+      if(linesCleared>=6) { alive=false; setTimeout(()=>winGame(4),300); return; }
+    }
+    piece=next; next=rndPiece();
+    document.getElementById('tet-name').textContent=piece.name;
+    if(!valid(piece)) { alive=false; Audio.play('error'); fb(document.getElementById('tetFb'),'✗ Metodología colapsada.',false); }
+    drawNext();
+  }
+
+  function drawNext() {
+    nCtx.fillStyle='#12121a'; nCtx.fillRect(0,0,100,80);
+    const s=next.shape; const bw=s[0].length*16, bh=s.length*16;
+    const ox=(100-bw)/2, oy=(80-bh)/2;
+    s.forEach((row,r)=>row.forEach((v,c)=>{ if(v) { nCtx.fillStyle=next.color; nCtx.fillRect(ox+c*16,oy+r*16,14,14); } }));
+  }
+
+  function draw() {
+    ctx.fillStyle='#12121a'; ctx.fillRect(0,0,TCOLS*CS,TROWS*CS);
+    for(let c=0;c<=TCOLS;c++) { ctx.strokeStyle='#1a1a26'; ctx.beginPath(); ctx.moveTo(c*CS,0); ctx.lineTo(c*CS,TROWS*CS); ctx.stroke(); }
+    for(let r=0;r<=TROWS;r++) { ctx.beginPath(); ctx.moveTo(0,r*CS); ctx.lineTo(TCOLS*CS,r*CS); ctx.stroke(); }
+    board.forEach((row,r)=>row.forEach((v,c)=>{ if(v) { ctx.fillStyle=v; ctx.fillRect(c*CS+1,r*CS+1,CS-2,CS-2); } }));
+    if(alive && piece) {
+      let ghost={...piece,shape:piece.shape.map(r=>[...r])};
+      while(valid(ghost,0,1)) ghost.y++;
+      piece.shape.forEach((row,r)=>row.forEach((v,c)=>{ if(v&&ghost.y+r>=0) { ctx.fillStyle=piece.color+'40'; ctx.fillRect((ghost.x+c)*CS+1,(ghost.y+r)*CS+1,CS-2,CS-2); } }));
+      piece.shape.forEach((row,r)=>row.forEach((v,c)=>{ if(v&&piece.y+r>=0) { ctx.fillStyle=piece.color; ctx.fillRect((piece.x+c)*CS+1,(piece.y+r)*CS+1,CS-2,CS-2); } }));
+    }
+  }
+
+  function loop(ts) {
+    if(!alive) { draw(); return; }
+    fallTimer+=ts-last; last=ts;
+    if(fallTimer>=FALL_DELAY) { fallTimer=0; if(valid(piece,0,1)) piece.y++; else lock(); }
+    draw(); requestAnimationFrame(loop);
+  }
+
+  document.onkeydown = e => {
+    if(!alive) return;
+    if(e.key==='ArrowLeft'&&valid(piece,-1,0)) { piece.x--; Audio.play('click'); }
+    if(e.key==='ArrowRight'&&valid(piece,1,0)) { piece.x++; Audio.play('click'); }
+    if(e.key==='ArrowDown'&&valid(piece,0,1)) piece.y++;
+    if(e.key==='ArrowUp') { const rot=piece.shape[0].map((_,c)=>piece.shape.map(r=>r[c]).reverse()); if(valid(piece,0,0,rot)) piece.shape=rot; }
+    if(e.key===' ') { while(valid(piece,0,1)) piece.y++; lock(); }
+    if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key)) e.preventDefault();
+  };
+
+  drawNext(); document.getElementById('tet-name').textContent=piece.name;
+  requestAnimationFrame(ts=>{ last=ts; requestAnimationFrame(loop); });
+}
+
+// ═══════════════════════════════════════════════
+// GAME 6: QUIZ CUANTITATIVO
+// ═══════════════════════════════════════════════
+function gameCuanti() {
+  const questions = [
+    {q:"¿Qué prueba para comparar 2 grupos independientes con distribución normal?",opts:["t de Student","ANOVA de 1 vía","Chi-cuadrado","Pearson"],ans:0},
+    {q:"¿Qué mide el coeficiente de determinación R²?",opts:["Correlación lineal","Varianza explicada","Nivel de sig.","Error estándar"],ans:1},
+    {q:"p-valor = 0.03 con α=0.05 indica...",opts:["No significativo","Significativo","Error tipo II","Solo tamaño efecto"],ans:1},
+    {q:"¿Qué regresión usas con variable dependiente binaria?",opts:["Lineal simple","Múltiple","Logística","Ridge"],ans:2},
+    {q:"¿Cuándo usas Kruskal-Wallis?",opts:["2 grupos normales","2 grupos relacionados","3+ grupos no paramétrico","Correlación rangos"],ans:2},
+    {q:"Alfa de Cronbach = 0.87 indica...",opts:["Baja confiabilidad","Alta confiabilidad","Validez convergente","Error medición"],ans:1},
+    {q:"Tamaño del efecto grande según Cohen (d)?",opts:["d = 0.2","d = 0.5","d = 0.8","d = 1.5"],ans:2},
+  ];
+  let idx=0, score=0, health=5, answered=false;
+  const body=document.getElementById('gameBody');
+
+  function render() {
+    if(idx>=questions.length) {
+      body.innerHTML=`
+        <div style="text-align:center;padding:40px">
+          <div style="font-size:3rem">${score>=6?'🏆':'📊'}</div>
+          <h2 style="font-family:Syne,sans-serif;margin:16px 0;color:${score>=6?'#10b981':'#ef4444'}">${score>=6?'¡Dominas el análisis!':'Sigue estudiando'}</h2>
+          <p style="color:var(--muted)">${score}/7 correctas</p>
+          <button class="btn success" style="margin-top:20px" onclick="goMenu()">Volver al Menú</button>
+        </div>`;
+      if(score>=6) setTimeout(()=>winGame(5),300);
+      return;
+    }
+    const q=questions[idx];
+    body.innerHTML=`
+      <div class="ctx-box">Selecciona la prueba estadística correcta. Responde 6/7 para completar.</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" style="color:#10b981">${score}</div><div class="stat-lbl">CORRECTAS</div></div>
+        <div class="stat-item"><div class="stat-val">${idx+1}/${questions.length}</div><div class="stat-lbl">PREGUNTA</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#06b6d4">${health}</div><div class="stat-lbl">VIDAS</div></div>
+      </div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options" id="qOpts"></div>
+      <div class="feedback" id="qFb"></div>`;
+
+    const opts=document.getElementById('qOpts');
+    q.opts.forEach((o,i)=>{
+      const btn=document.createElement('button');
+      btn.className='quiz-opt';
+      btn.textContent=`${String.fromCharCode(65+i)}) ${o}`;
+      btn.onclick=()=>{
+        if(answered) return;
+        answered=true;
+        document.querySelectorAll('.quiz-opt').forEach(b=>b.style.pointerEvents='none');
+        if(i===q.ans) {
+          score++; Audio.play('acierto'); btn.classList.add('correct');
+          fb(document.getElementById('qFb'),'✓ ¡Correcto! Prueba estadística adecuada.');
+        } else {
+          health--; Audio.play('error'); btn.classList.add('wrong');
+          document.querySelectorAll('.quiz-opt')[q.ans].classList.add('correct');
+          fb(document.getElementById('qFb'),`✗ Incorrecto. Era: ${q.opts[q.ans]}`,false);
+        }
+        setTimeout(()=>{ idx++; answered=false; render(); }, 1200);
+      };
+      opts.appendChild(btn);
+    });
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 7: QUALITATIVE
+// ═══════════════════════════════════════════════
+function gameQualitative() {
+  const cats = ["CONTEXTO","ACTORES","PROCESOS","BARRERAS","FACILITADORES","RESULTADOS"];
+  const catColors = ["#7c3aed","#06b6d4","#f59e0b","#10b981","#f97316","#ec4899"];
+  const quotes = [
+    {txt:'El acceso a recursos es fundamental para el proceso',cat:'FACILITADORES'},
+    {txt:'Los participantes señalaron obstáculos institucionales',cat:'BARRERAS'},
+    {txt:'El director coordina todas las actividades del programa',cat:'ACTORES'},
+    {txt:'El proceso inicia con una convocatoria formal anual',cat:'PROCESOS'},
+    {txt:'La comunidad rural carece de conectividad digital',cat:'CONTEXTO'},
+    {txt:'Se observó mejora en indicadores al finalizar la etapa',cat:'RESULTADOS'},
+    {txt:'Los docentes mencionaron falta de tiempo como barrera',cat:'BARRERAS'},
+    {txt:'La coordinadora facilita la comunicación entre actores',cat:'FACILITADORES'},
+    {txt:'El contexto socioeconómico influye en la participación',cat:'CONTEXTO'},
+    {txt:'Los estudiantes mostraron mayor motivación al concluir',cat:'RESULTADOS'},
+    {txt:'La capacitación mensual es parte del proceso formal',cat:'PROCESOS'},
+    {txt:'El equipo directivo toma decisiones sobre recursos',cat:'ACTORES'},
+  ];
+  let assignments={}, selected=null, checked=false;
+  const body=document.getElementById('gameBody');
+
+  function render() {
+    const pending = quotes.filter(q=>!assignments[q.txt]);
+    body.innerHTML=`
+      <div class="ctx-box">Categoriza las citas textuales en sus códigos emergentes correctos. Selecciona una cita y luego su categoría.</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" style="color:#10b981">${Object.keys(assignments).length}</div><div class="stat-lbl">ASIGNADAS</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#f59e0b">${pending.length}</div><div class="stat-lbl">PENDIENTES</div></div>
+        <div class="stat-item"><div class="stat-val">${quotes.length}</div><div class="stat-lbl">TOTAL</div></div>
+      </div>
+      ${pending.length>0?`<div class="qual-pool ${selected?'selected':''}" id="qualPool">
+        📌 "${pending[0].txt}" (${pending.length} restantes — clic para seleccionar)
+      </div>`:''}
+      <div class="qual-cats" id="qualCats"></div>
+      ${Object.keys(assignments).length===quotes.length&&!checked?`<div style="text-align:center;margin-top:16px"><button class="btn success" id="verifyBtn">✓ VERIFICAR ANÁLISIS</button></div>`:''}
+      <div class="feedback" id="qualFb"></div>`;
+
+    if(pending.length>0) {
+      document.getElementById('qualPool').onclick=()=>{
+        selected = selected===pending[0].txt ? null : pending[0].txt;
+        Audio.play('click'); render();
+      };
+    }
+
+    const catsEl=document.getElementById('qualCats');
+    cats.forEach((cat,ci)=>{
+      const div=document.createElement('div');
+      div.className='qual-cat';
+      div.style.borderColor=catColors[ci];
+      div.style.background=catColors[ci]+'11';
+      const placed=Object.entries(assignments).filter(([,c])=>c===cat);
+      div.innerHTML=`<h4 style="color:${catColors[ci]}">${cat}</h4>`+
+        placed.map(([q])=>{
+          const correct=quotes.find(x=>x.txt===q)?.cat===cat;
+          return `<div class="quote-item ${checked?(correct?'correct':'wrong'):''}">${q.slice(0,30)}${q.length>30?'...':''}</div>`;
+        }).join('');
+      div.onclick=()=>{
+        if(!selected) return;
+        assignments[selected]=cat; Audio.play('acierto');
+        selected=null; render();
+      };
+      catsEl.appendChild(div);
+    });
+
+    const vBtn=document.getElementById('verifyBtn');
+    if(vBtn) vBtn.onclick=()=>{
+      checked=true;
+      const correct=Object.entries(assignments).filter(([q,c])=>quotes.find(x=>x.txt===q)?.cat===c).length;
+      if(correct>=9) { Audio.play('completado'); setTimeout(()=>winGame(6),300); }
+      else { Audio.play('error'); fb(document.getElementById('qualFb'),`✗ ${correct}/${quotes.length} correctas. Revisa.`,false); }
+      render();
+    };
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 8: FLIPPY (OTHELLO)
+// ═══════════════════════════════════════════════
+function gameFlipy() {
+  const SIZE=6;
+  let board=Array.from({length:SIZE},()=>Array(SIZE).fill(0));
+  board[2][2]=1;board[3][3]=1;board[2][3]=2;board[3][2]=2;
+  let turn=1, gameOver=false;
+  const body=document.getElementById('gameBody');
+
+  function flips(r,c,p) {
+    const dirs=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+    return dirs.flatMap(([dr,dc])=>{
+      let f=[],nr=r+dr,nc=c+dc;
+      while(nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE&&board[nr][nc]===3-p) { f.push([nr,nc]); nr+=dr; nc+=dc; }
+      return (f.length&&nr>=0&&nr<SIZE&&nc>=0&&nc<SIZE&&board[nr][nc]===p)?f:[];
+    });
+  }
+
+  function validMoves(p) {
+    return Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>(!board[r][c]&&flips(r,c,p).length)?[r,c]:null))
+      .flat().filter(Boolean);
+  }
+
+  function place(r,c,p) {
+    const fl=flips(r,c,p);
+    if(!fl.length) return false;
+    board[r][c]=p; fl.forEach(([fr,fc])=>board[fr][fc]=p); return true;
+  }
+
+  function render() {
+    const p1=board.flat().filter(v=>v===1).length;
+    const p2=board.flat().filter(v=>v===2).length;
+    body.innerHTML=`
+      <div class="ctx-box">Coloca tus argumentos (🟢) para voltear los de la literatura (🔴). La IA juega en rojo.</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" style="color:#10b981">${p1}</div><div class="stat-lbl">TU TESIS 🟢</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#ef4444">${p2}</div><div class="stat-lbl">LITERATURA 🔴</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#7c3aed">${turn===1?'TÚ':'IA'}</div><div class="stat-lbl">TURNO</div></div>
+      </div>
+      <div class="flippy-grid" style="grid-template-columns:repeat(${SIZE},68px)" id="flippyGrid"></div>
+      <div class="feedback" id="flipFb"></div>`;
+
+    const grid=document.getElementById('flippyGrid');
+    const valid=validMoves(1);
+    board.forEach((row,r)=>row.forEach((v,c)=>{
+      const cell=document.createElement('div');
+      cell.className='flippy-cell'+(v===1?' p1':v===2?' p2':valid.some(([vr,vc])=>vr===r&&vc===c)?' valid':'');
+      if(v===1||v===2) { const d=document.createElement('div'); d.className=`disc p${v}`; cell.appendChild(d); }
+      else if(valid.some(([vr,vc])=>vr===r&&vc===c)) { const d=document.createElement('div'); d.className='valid-dot'; cell.appendChild(d); }
+      if(turn===1&&!gameOver&&!v&&valid.some(([vr,vc])=>vr===r&&vc===c)) {
+        cell.onclick=()=>{ Audio.play('click'); place(r,c,1); turn=2; render(); setTimeout(aiMove,400); };
+      }
+      grid.appendChild(cell);
+    }));
+  }
+
+  function aiMove() {
+    const moves=validMoves(2);
+    if(!moves.length) { turn=1; checkEnd(); render(); return; }
+    const best=moves.reduce((a,b)=>flips(b[0],b[1],2).length>flips(a[0],a[1],2).length?b:a);
+    place(best[0],best[1],2);
+    const nv=validMoves(1);
+    if(!nv.length) { if(!validMoves(2).length) checkEnd(); else aiMove(); }
+    else turn=1;
+    render();
+    checkEnd();
+  }
+
+  function checkEnd() {
+    if(validMoves(1).length||validMoves(2).length) return;
+    gameOver=true;
+    const p1=board.flat().filter(v=>v===1).length, p2=board.flat().filter(v=>v===2).length;
+    const fbEl=document.getElementById('flipFb');
+    if(p1>p2) { fb(fbEl,`🏆 ¡Tu tesis dominó! ${p1} vs ${p2}`); setTimeout(()=>winGame(7),500); }
+    else { Audio.play('error'); fb(fbEl,`✗ La literatura dominó ${p2}:${p1}`,false); }
+  }
+
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 9: INK SPILL
+// ═══════════════════════════════════════════════
+function gameInkSpill() {
+  const COLORS=['#7c3aed','#06b6d4','#f59e0b','#10b981','#ef4444','#8b5cf6'];
+  const LABELS=["Obj.1","Obj.2","Obj.3","Limitac.","Recom.1","Recom.2"];
+  const GCOLS=10, GROWS=9, MAX=20;
+  let grid=Array.from({length:GROWS},()=>Array.from({length:GCOLS},()=>Math.floor(Math.random()*6)));
+  let moves=0;
+  const body=document.getElementById('gameBody');
+
+  function count() { const b=grid[0][0]; return grid.flat().filter(v=>v===b).length; }
+
+  function flood(r,c,target,replace,visited=new Set()) {
+    const k=r+','+c;
+    if(r<0||r>=GROWS||c<0||c>=GCOLS||visited.has(k)||grid[r][c]!==target) return;
+    visited.add(k); grid[r][c]=replace;
+    flood(r+1,c,target,replace,visited); flood(r-1,c,target,replace,visited);
+    flood(r,c+1,target,replace,visited); flood(r,c-1,target,replace,visited);
+  }
+
+  function fill(ci) {
+    if(moves>=MAX) return;
+    const cur=grid[0][0];
+    if(cur===ci) return;
+    flood(0,0,cur,ci); moves++;
+    const covered=count(), total=GCOLS*GROWS;
+    Audio.play('click');
+    fb(document.getElementById('inkFb'),`Cubierto: ${Math.round(covered/total*100)}% — ${MAX-moves} pasos restantes`);
+    renderGrid();
+    if(covered===total) { setTimeout(()=>winGame(8),300); return; }
+    if(moves>=MAX) { Audio.play('error'); fb(document.getElementById('inkFb'),'✗ Sin pasos. Reinicia.',false); }
+  }
+
+  function renderGrid() {
+    const g=document.getElementById('inkGrid');
+    if(!g) return;
+    g.innerHTML='';
+    grid.forEach((row,r)=>row.forEach((v,c)=>{
+      const cell=document.createElement('div');
+      cell.className='ink-cell';
+      cell.style.background=COLORS[v];
+      if(r===0&&c===0) cell.style.outline='3px solid white';
+      g.appendChild(cell);
+    }));
+  }
+
+  body.innerHTML=`
+    <div class="ctx-box">Las conclusiones deben cubrir TODOS los objetivos. Expande desde el hallazgo central.</div>
+    <div class="stats-row">
+      <div class="stat-item"><div class="stat-val" id="ink-moves">0/${MAX}</div><div class="stat-lbl">PASOS</div></div>
+      <div class="stat-item"><div class="stat-val" id="ink-pct" style="color:#10b981">0%</div><div class="stat-lbl">CUBIERTO</div></div>
+    </div>
+    <div class="ink-grid" id="inkGrid" style="grid-template-columns:repeat(${GCOLS},44px)"></div>
+    <div class="ink-buttons" id="inkBtns"></div>
+    <div class="feedback" id="inkFb"></div>`;
+
+  const btns=document.getElementById('inkBtns');
+  COLORS.forEach((col,i)=>{
+    const btn=document.createElement('button');
+    btn.className='ink-btn'; btn.style.background=col; btn.textContent=LABELS[i];
+    btn.onclick=()=>{ fill(i); document.getElementById('ink-moves').textContent=moves+'/'+MAX; document.getElementById('ink-pct').textContent=Math.round(count()/(GCOLS*GROWS)*100)+'%'; };
+    btns.appendChild(btn);
+  });
+  renderGrid();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 10: CONNECT FOUR
+// ═══════════════════════════════════════════════
+function gameConnect4() {
+  const COLS=7, ROWS=6;
+  const LABELS=["Introducción","Método","Resultados","Discusión","Conclusión","Referencias","Marco T."];
+  let board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
+  let turn=1, gameOver=false;
+  const body=document.getElementById('gameBody');
+
+  function drop(col,p) {
+    for(let r=ROWS-1;r>=0;r--) { if(!board[r][col]) { board[r][col]=p; return r; } }
+    return -1;
+  }
+
+  function checkWin(p,b=board) {
+    for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++) {
+      if(c+3<COLS&&[0,1,2,3].every(i=>b[r][c+i]===p)) return true;
+      if(r+3<ROWS&&[0,1,2,3].every(i=>b[r+i][c]===p)) return true;
+      if(r+3<ROWS&&c+3<COLS&&[0,1,2,3].every(i=>b[r+i][c+i]===p)) return true;
+      if(r+3<ROWS&&c-3>=0&&[0,1,2,3].every(i=>b[r+i][c-i]===p)) return true;
+    }
+    return false;
+  }
+
+  function aiDrop() {
+    const valid=[...Array(COLS).keys()].filter(c=>!board[0][c]);
+    for(const c of valid) { const b2=board.map(r=>[...r]); for(let r=ROWS-1;r>=0;r--) if(!b2[r][c]){b2[r][c]=2;break;} if(checkWin(2,b2)){drop(c,2);return;} }
+    for(const c of valid) { const b2=board.map(r=>[...r]); for(let r=ROWS-1;r>=0;r--) if(!b2[r][c]){b2[r][c]=1;break;} if(checkWin(1,b2)){drop(c,2);return;} }
+    drop(valid[Math.floor(Math.random()*valid.length)],2);
+  }
+
+  function render() {
+    body.innerHTML=`
+      <div class="ctx-box">Conecta 4 secciones coherentes (🟢) antes que los errores de redacción (🔴).</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" style="color:${turn===1?'#10b981':'#ef4444'}">${turn===1?'TÚ 🟢':'IA 🔴'}</div><div class="stat-lbl">TURNO</div></div>
+        <div class="stat-item"><div class="stat-val">${gameOver?'FIN':'ACTIVO'}</div><div class="stat-lbl">ESTADO</div></div>
+      </div>
+      <div class="c4-wrap"><div class="c4-grid" id="c4grid" style="grid-template-columns:repeat(${COLS},1fr)"></div></div>
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap">
+        ${LABELS.map((l,i)=>`<span style="font-size:0.65rem;color:var(--muted)">${l}</span>`).join('')}
+      </div>
+      <div class="feedback" id="c4Fb"></div>`;
+
+    const grid=document.getElementById('c4grid');
+    for(let c=0;c<COLS;c++) {
+      const col=document.createElement('div');
+      col.className='c4-col';
+      col.onclick=()=>{
+        if(gameOver||turn!==1||board[0][c]) return;
+        Audio.play('click'); drop(c,1);
+        if(checkWin(1)) { gameOver=true; Audio.play('completado'); fb(document.getElementById('c4Fb'),'🏆 ¡Redacción IMRaD perfecta!'); render(); setTimeout(()=>winGame(9),500); return; }
+        if(board[0].every(v=>v)) { gameOver=true; render(); return; }
+        turn=2; render();
+        setTimeout(()=>{ aiDrop(); if(checkWin(2)){gameOver=true;Audio.play('error');fb(document.getElementById('c4Fb'),'✗ Los errores dominaron.',false);} turn=1; render(); },500);
+      };
+      for(let r=0;r<ROWS;r++) {
+        const cell=document.createElement('div');
+        cell.className='c4-cell'+(board[r][c]===1?' p1':board[r][c]===2?' p2':'');
+        col.appendChild(cell);
+      }
+      grid.appendChild(col);
+    }
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// GAME 11: GEMGEM
+// ═══════════════════════════════════════════════
+function gameGemgem() {
+  const GEM_COLORS=['#7c3aed','#06b6d4','#f59e0b','#10b981','#ef4444','#a855f7'];
+  const GEM_NAMES=["Barras","Líneas","Mapas","Dispersión","Pastel","Radar"];
+  const GEM_ICONS=["▬","∿","▧","·","◔","✦"];
+  const SIZE=7, GOAL=15;
+  let grid=Array.from({length:SIZE},()=>Array.from({length:SIZE},()=>Math.floor(Math.random()*6)));
+  let selected=null, score=0, moves=20;
+  const body=document.getElementById('gameBody');
+
+  function findMatches() {
+    const m=new Set();
+    for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE-2;c++) if(grid[r][c]===grid[r][c+1]&&grid[r][c]===grid[r][c+2]) [0,1,2].forEach(i=>m.add(r+','+( c+i)));
+    for(let c=0;c<SIZE;c++) for(let r=0;r<SIZE-2;r++) if(grid[r][c]===grid[r+1][c]&&grid[r][c]===grid[r+2][c]) [0,1,2].forEach(i=>m.add((r+i)+','+c));
+    return m;
+  }
+
+  function clearMatches(m) { score+=m.size; m.forEach(k=>{ const[r,c]=k.split(',').map(Number); grid[r][c]=Math.floor(Math.random()*6); }); }
+
+  function swap(r1,c1,r2,c2) {
+    [grid[r1][c1],grid[r2][c2]]=[grid[r2][c2],grid[r1][c1]];
+    const m=findMatches();
+    if(m.size) { moves--; clearMatches(m); Audio.play('acierto'); fb(document.getElementById('gemFb'),`✓ Combo ${m.size} gráficas +${m.size} pts`); render(); if(score>=GOAL) setTimeout(()=>winGame(10),300); }
+    else { [grid[r1][c1],grid[r2][c2]]=[grid[r2][c2],grid[r1][c1]]; Audio.play('error'); fb(document.getElementById('gemFb'),'✗ Sin combinación.',false); render(); }
+  }
+
+  function render() {
+    body.innerHTML=`
+      <div class="ctx-box">Intercambia gráficas adyacentes para combinar 3 o más iguales. Meta: ${GOAL} puntos.</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-val" style="color:#f59e0b">${score}</div><div class="stat-lbl">PUNTOS</div></div>
+        <div class="stat-item"><div class="stat-val">${moves}</div><div class="stat-lbl">MOVIMIENTOS</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#10b981">${GOAL}</div><div class="stat-lbl">META</div></div>
+      </div>
+      <div class="gem-grid" id="gemGrid" style="grid-template-columns:repeat(${SIZE},64px)"></div>
+      <div class="feedback" id="gemFb"></div>`;
+
+    if(moves<=0&&score<GOAL) { fb(document.getElementById('gemFb'),'✗ Sin movimientos. Reinicia.',false); }
+
+    const grid_el=document.getElementById('gemGrid');
+    grid.forEach((row,r)=>row.forEach((v,c)=>{
+      const cell=document.createElement('div');
+      const isSel=selected&&selected[0]===r&&selected[1]===c;
+      const isAdj=selected&&Math.abs(r-selected[0])+Math.abs(c-selected[1])===1;
+      cell.className='gem-cell'+(isSel?' selected':isAdj?' adjacent':'');
+      cell.style.background=GEM_COLORS[v]+'22';
+      cell.style.color=GEM_COLORS[v];
+      cell.style.borderColor=isSel?'white':isAdj?'#f59e0b':GEM_COLORS[v];
+      cell.innerHTML=`${GEM_ICONS[v]}<span class="gem-name">${GEM_NAMES[v]}</span>`;
+      cell.onclick=()=>{
+        if(moves<=0) return;
+        if(!selected) { selected=[r,c]; Audio.play('click'); render(); }
+        else if(selected[0]===r&&selected[1]===c) { selected=null; render(); }
+        else if(Math.abs(r-selected[0])+Math.abs(c-selected[1])===1) { swap(selected[0],selected[1],r,c); selected=null; }
+        else { selected=[r,c]; render(); }
+      };
+      grid_el.appendChild(cell);
+    }));
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// RUNNERS
+// ═══════════════════════════════════════════════
+const RUNNERS = [
+  gameMemory, gameSlide, gameSimulate, gameSnake, gameTetris,
+  gameCuanti, gameQualitative, gameFlipy, gameInkSpill, gameConnect4, gameGemgem
+];
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+buildMenu();
+</script>
+</body>
+</html>
